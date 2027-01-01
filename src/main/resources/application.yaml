@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: PracticeProject
+  datasource:
+    url: jdbc:postgresql://localhost:5432/institute_assesment_management_system
+    username: postgres
+    password: root
+    class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  liquibase:
+    enabled: false
+    change-log: classpath:db/changelog/db.change-log-master.yaml
+  servlet:
+    multipart:
+      max-file-size: 2MB
+
+file:
+ upload-dir: uploads

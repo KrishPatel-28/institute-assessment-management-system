@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-institutes.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-courses.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-images.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/004-create-tests.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-questions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/006-create-users.sql
+      relativeToChangelogFile: true
