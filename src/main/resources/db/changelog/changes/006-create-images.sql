@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset krish:003-create-images
+--changeset krish:006-create-images
 
 CREATE TABLE images (
     id BIGSERIAL PRIMARY KEY,

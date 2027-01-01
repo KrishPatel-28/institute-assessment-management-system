@@ -1,16 +1,16 @@
 --liquibase formatted sql
---changeset krish:002-create-courses
+--changeset krish:005-create-institutes
 
-CREATE TABLE courses (
+CREATE TABLE institutes (
     id BIGSERIAL PRIMARY KEY,
     uuid UUID NOT NULL UNIQUE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     name VARCHAR(150) NOT NULL,
-    description TEXT NOT NULL,
-    institute_id BIGINT,
-    CONSTRAINT fk_courses_institute FOREIGN KEY (institute_id) REFERENCES institutes(id)
+    address VARCHAR(250) NOT NULL,
+    admin_id BIGINT NOT NULL,
+    CONSTRAINT fk_admins FOREIGN KEY (admin_id) REFERENCES admins(id)
 );
 
---rollback DROP TABLE IF EXISTS courses;
+--rollback DROP TABLE IF EXISTS institutes;

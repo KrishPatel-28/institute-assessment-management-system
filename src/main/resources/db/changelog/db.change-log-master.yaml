@@ -1,19 +1,31 @@
 databaseChangeLog:
   - include:
-      file: changes/001-create-institutes.sql
+      file: changes/001-create-users.sql
       relativeToChangelogFile: true
   - include:
-      file: changes/002-create-courses.sql
+      file: changes/002-create-admins.sql
       relativeToChangelogFile: true
   - include:
-      file: changes/003-create-images.sql
+      file: changes/003-create-teachers.sql
       relativeToChangelogFile: true
   - include:
-      file: changes/004-create-tests.sql
+     file: changes/004-create-students.sql
+     relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-institutes.sql
       relativeToChangelogFile: true
   - include:
-      file: changes/005-create-questions.sql
+      file: changes/006-create-images.sql
       relativeToChangelogFile: true
   - include:
-      file: changes/006-create-users.sql
+      file: changes/007-create-courses.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/008-create-tests.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/009-create-questions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/010-create-courses-students.sql
       relativeToChangelogFile: true

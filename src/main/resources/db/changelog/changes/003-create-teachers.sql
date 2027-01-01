@@ -1,15 +1,15 @@
 --liquibase formatted sql
---changeset krish:006-create-users
+--changeset krish:003-create-admins
 
-CREATE TABLE users (
+CREATE TABLE teachers (
 	id BIGSERIAL PRIMARY KEY,
     uuid UUID NOT NULL UNIQUE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    user_name VARCHAR(150) NOT NULL UNIQUE,
-    password VARCHAR(150) NOT NULL,
-    role VARCHAR(20) NOT NULL
+    name VARCHAR(200),
+    user_id BIGINT,
+    CONSTRAINT fk_users FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
---rollback DROP TABLE IF EXISTS users;
+--rollback DROP TABLE IF EXISTS teachers;

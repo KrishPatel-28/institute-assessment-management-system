@@ -30,7 +30,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("api/questions")
+@RequestMapping("api/question")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('TEACHER')")
 @Tag(name = SwaggerConstants.Questions.TAG_NAME, description = SwaggerConstants.Questions.DESCRIPTION)
@@ -38,6 +38,7 @@ public class QuestionController {
     private final QuestionService questionService;
 
     @PostMapping
+    @PreAuthorize("hasRole('TEACHER') and @testAuthorization.isOwner(#request.testUuid,authentication)")
     public ResponseEntity<Object> createQuestion(
 	    @Validated(value = OnCreate.class) @RequestBody QuestionRequestDTO request) throws NotFoundException {
 	QuestionResponseDTO response = questionService.createQuestion(request);
@@ -46,7 +47,7 @@ public class QuestionController {
     }
 
     @PutMapping
-    @PreAuthorize("hasRole('TEACHER') and @questionAuthorization.isOwner(#request.uuid, authorization)")
+    @PreAuthorize("hasRole('TEACHER') and @questionAuthorization.isOwner(#request.uuid, authentication)")
     public ResponseEntity<Object> updateQuestion(
 	    @Validated(value = OnUpdate.class) @RequestBody QuestionRequestDTO request) throws NotFoundException {
 	QuestionResponseDTO response = questionService.updateQuestion(request);
@@ -69,7 +70,7 @@ public class QuestionController {
     }
 
     @GetMapping("/{uuid}")
-    @PreAuthorize("(hasRole('TEACHER') and @questionAuthorization.isOwner(#uuid, authorization)) or (hasRole('STUDENT') and @questionAuthorization.hasAccess(#uuid,authentication))")
+    @PreAuthorize("(hasRole('TEACHER') and @questionAuthorization.isOwner(#uuid, authentication)) or (hasRole('STUDENT') and @questionAuthorization.hasAccess(#uuid,authorization))")
     public ResponseEntity<Object> getQuestion(@PathVariable UUID uuid) throws NotFoundException {
 	QuestionResponseDTO question = questionService.getQuestion(uuid);
 
@@ -77,7 +78,7 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{uuid}")
-    @PreAuthorize("hasRole('TEACHER') and @questionAuthorization.isOwner(#uuid, authorization)")
+    @PreAuthorize("hasRole('TEACHER') and @questionAuthorization.isOwner(#uuid, authentication)")
     public ResponseEntity<Object> deleteQuestion(@PathVariable UUID uuid) throws NotFoundException {
 
 	questionService.deleteQuestion(uuid);
