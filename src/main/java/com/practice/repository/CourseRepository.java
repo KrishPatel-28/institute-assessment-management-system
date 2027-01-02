@@ -14,10 +14,12 @@ import com.practice.entity.Courses;
 
 public interface CourseRepository extends JpaRepository<Courses, Long>, JpaSpecificationExecutor<Courses> {
 
-    @EntityGraph(attributePaths = { "teacher", "teacher.user", "students", "students.user" })
-    Optional<Courses> findByUuidAndIsActiveTrue(UUID uuid);
+	@EntityGraph(attributePaths = { "teacher", "teacher.user", "students", "students.user" })
+	Optional<Courses> findByUuidAndIsActiveTrue(UUID uuid);
 
-    Page<Courses> findAllByIsActiveTrue(Specification<Courses> search, Pageable pageable);
+	Page<Courses> findAllByIsActiveTrue(Specification<Courses> search, Pageable pageable);
 
-    boolean existsByUuidAndIsActiveTrue(UUID uuid);
+	boolean existsByUuidAndIsActiveTrue(UUID uuid);
+
+	boolean existsByNameIgnoreCaseAndInstitute_UuidAndIsActiveTrue(String name, UUID instituteUuid);
 }

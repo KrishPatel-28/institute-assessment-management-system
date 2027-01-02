@@ -11,11 +11,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.practice.entity.Institutes;
 
 public interface InstituteRepository extends JpaRepository<Institutes, Long> {
-    @EntityGraph(attributePaths = { "admin", "admin.user" })
-    Optional<Institutes> findByUuidAndIsActiveTrue(UUID uuid);
+	@EntityGraph(attributePaths = { "admin", "admin.user" })
+	Optional<Institutes> findByUuidAndIsActiveTrue(UUID uuid);
 
-    Page<Institutes> findAllByIsActiveTrue(Pageable pageable);
+	Page<Institutes> findAllByIsActiveTrue(Pageable pageable);
 
-    boolean existsByUuidAndIsActiveTrue(UUID uuid);
+	boolean existsByUuidAndIsActiveTrue(UUID uuid);
+
+	Boolean existsByNameIgnoreCaseAndIsActiveTrue(String name);
 
 }
