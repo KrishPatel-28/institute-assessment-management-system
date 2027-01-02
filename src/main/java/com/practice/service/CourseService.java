@@ -29,5 +29,5 @@ public interface CourseService {
 
 	boolean enrollStudent(UUID courseUuid, UUID studentUuid) throws NotFoundException;
 
-	void validateCourse(String name, UUID courseUuid) throws ConflictException;
+	void validateCourse(String name, UUID instituteUuid) throws ConflictException;
 }

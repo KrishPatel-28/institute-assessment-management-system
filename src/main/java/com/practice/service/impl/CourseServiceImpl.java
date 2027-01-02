@@ -137,9 +137,9 @@ public class CourseServiceImpl implements CourseService {
 	}
 
 	@Override
-	public void validateCourse(String name, UUID courseUuid) throws ConflictException {
-		if (courseRepository.existsByNameIgnoreCaseAndInstitute_UuidAndIsActiveTrue(name, courseUuid)) {
-			log.warn("course {} already exists in same institute having uuid {}", name, courseUuid);
+	public void validateCourse(String name, UUID instituteUuid) throws ConflictException {
+		if (courseRepository.existsByNameIgnoreCaseAndInstitute_UuidAndIsActiveTrue(name, instituteUuid)) {
+			log.warn("course {} already exists in same institute having uuid {}", name, instituteUuid);
 			throw new ConflictException("Course name exists in same institute.");
 		}
 	}

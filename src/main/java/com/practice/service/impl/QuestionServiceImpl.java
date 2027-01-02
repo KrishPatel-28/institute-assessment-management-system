@@ -12,6 +12,7 @@ import com.practice.dto.QuestionRequestDTO;
 import com.practice.dto.QuestionResponseDTO;
 import com.practice.entity.Questions;
 import com.practice.entity.Tests;
+import com.practice.exception.ConflictException;
 import com.practice.exception.NotFoundException;
 import com.practice.mapper.QuestionMapper;
 import com.practice.repository.QuestionRepository;
@@ -25,83 +26,97 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class QuestionServiceImpl implements QuestionService {
-    private final QuestionRepository questionRepository;
-    private final TestService testService;
-    private final QuestionMapper questionMapper;
+	private final QuestionRepository questionRepository;
+	private final TestService testService;
+	private final QuestionMapper questionMapper;
 
-    @Override
-    public QuestionResponseDTO createQuestion(QuestionRequestDTO request) throws NotFoundException {
+	@Override
+	public QuestionResponseDTO createQuestion(QuestionRequestDTO request) throws NotFoundException, ConflictException {
 
-	Tests test = testService.getTestEntity(request.getTestUuid());
+		Tests test = testService.getTestEntity(request.getTestUuid());
 
-	Questions question = questionMapper.toEntity(request);
-	question.setTest(test);
+		request.setQuestion(request.getQuestion().trim());
+		validateQuestion(request.getQuestion(), request.getTestUuid());
 
-	Questions saved = questionRepository.save(question);
-	log.info("Question created with uuid={}", saved.getUuid());
+		Questions question = questionMapper.toEntity(request);
+		question.setTest(test);
 
-	return questionMapper.toResponse(saved);
-    }
+		Questions saved = questionRepository.save(question);
+		log.info("Question created with uuid={}", saved.getUuid());
 
-    @Override
-    public QuestionResponseDTO updateQuestion(QuestionRequestDTO request) throws NotFoundException {
-
-	Questions question = getQuestionEntity(request.getUuid());
-
-	if (request.getQuestion() != null && !request.getQuestion().isBlank()) {
-	    question.setQuestion(request.getQuestion());
+		return questionMapper.toResponse(saved);
 	}
 
-	log.info("Question updated with uuid={}", request.getUuid());
-	return questionMapper.toResponse(question);
-    }
+	@Override
+	public QuestionResponseDTO updateQuestion(QuestionRequestDTO request) throws NotFoundException, ConflictException {
 
-    @Override
-    public Questions getQuestionEntity(UUID uuid) throws NotFoundException {
-	Questions question = questionRepository.findByUuidAndIsActiveTrue(uuid)
-		.orElseThrow(() -> new NotFoundException("No question found with uuid " + uuid));
+		Questions question = getQuestionEntity(request.getUuid());
 
-	return question;
-    }
+		request.setQuestion(request.getQuestion().trim());
+		validateQuestion(request.getQuestion(), request.getTestUuid());
 
-    @Override
-    public QuestionResponseDTO getQuestion(UUID uuid) throws NotFoundException {
-	return questionMapper.toResponse(getQuestionEntity(uuid));
-    }
+		if (request.getQuestion() != null && !request.getQuestion().isBlank()) {
+			question.setQuestion(request.getQuestion());
+		}
 
-    @Override
-    public Page<QuestionResponseDTO> getAllQuestion(int pageNo, int pageSize, String sortBy, String sortDir) {
-	// TODO Auto-generated method stub
+		log.info("Question updated with uuid={}", request.getUuid());
+		return questionMapper.toResponse(question);
+	}
 
-	Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+	@Override
+	public Questions getQuestionEntity(UUID uuid) throws NotFoundException {
+		Questions question = questionRepository.findByUuidAndIsActiveTrue(uuid)
+				.orElseThrow(() -> new NotFoundException("No question found with uuid " + uuid));
 
-	Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
+		return question;
+	}
 
-	Page<Questions> questions = questionRepository.findAllByIsActiveTrue(pageable);
+	@Override
+	public QuestionResponseDTO getQuestion(UUID uuid) throws NotFoundException {
+		return questionMapper.toResponse(getQuestionEntity(uuid));
+	}
 
-	return questions.map(questionMapper::toResponse);
-    }
+	@Override
+	public Page<QuestionResponseDTO> getAllQuestion(int pageNo, int pageSize, String sortBy, String sortDir) {
+		// TODO Auto-generated method stub
 
-    @Override
-    public void deleteQuestion(UUID uuid) throws NotFoundException {
-	getQuestionEntity(uuid).setIsActive(false);
-	log.info("Question soft deleted with uuid={}", uuid);
-    }
+		Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
 
-    @Override
-    public boolean existsByUuid(UUID uuid) {
-	return questionRepository.existsByUuidAndIsActiveTrue(uuid);
-    }
+		Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
 
-    @Override
-    public Page<QuestionResponseDTO> getAllQuestionByTestUuid(int pageNo, int pageSize, String sortBy, String sortDir,
-	    UUID testUuid) throws NotFoundException {
+		Page<Questions> questions = questionRepository.findAllByIsActiveTrue(pageable);
 
-	Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
-	Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
+		return questions.map(questionMapper::toResponse);
+	}
 
-	Page<Questions> questions = questionRepository.findAllByIsActiveTrueAndTestUuid(testUuid, pageable);
+	@Override
+	public void deleteQuestion(UUID uuid) throws NotFoundException {
+		getQuestionEntity(uuid).setIsActive(false);
+		log.info("Question soft deleted with uuid={}", uuid);
+	}
 
-	return questions.map(questionMapper::toResponse);
-    }
+	@Override
+	public boolean existsByUuid(UUID uuid) {
+		return questionRepository.existsByUuidAndIsActiveTrue(uuid);
+	}
+
+	@Override
+	public Page<QuestionResponseDTO> getAllQuestionByTestUuid(int pageNo, int pageSize, String sortBy, String sortDir,
+			UUID testUuid) throws NotFoundException {
+
+		Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+		Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
+
+		Page<Questions> questions = questionRepository.findAllByIsActiveTrueAndTestUuid(testUuid, pageable);
+
+		return questions.map(questionMapper::toResponse);
+	}
+
+	@Override
+	public void validateQuestion(String name, UUID testUuid) throws ConflictException {
+		if (questionRepository.existsByQuestionIgnoreCaseAndTest_UuidAndIsActiveTrue(name, testUuid)) {
+			log.warn("question {} already exists in same teat having uuid {}", name, testUuid);
+			throw new ConflictException("question already exists in same test");
+		}
+	}
 }

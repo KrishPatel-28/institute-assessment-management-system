@@ -92,6 +92,7 @@ public final class SwaggerConstants {
 		public static final String DESCRIPTION_FILTER = "Filter courses by description";
 
 		public static final String RESPONSE_409 = "Course name with same institute already exists";
+
 	}
 
 	public static final class Tests {
@@ -113,6 +114,8 @@ public final class SwaggerConstants {
 		public static final String DELETE_DESCRIPTION = "Soft delete, only by the owning teacher";
 		public static final String GET_QUESTIONS_SUMMARY = "List questions of a test";
 		public static final String GET_QUESTIONS_DESCRIPTION = "Returns a page of active records. Sort fields: question, createdAt";
+
+		public static final String RESPONSE_409 = "Test with same name already exists in course with provided uuid";
 	}
 
 	public static final class Questions {
@@ -132,6 +135,8 @@ public final class SwaggerConstants {
 		public static final String GET_ONE_DESCRIPTION = "For the owning teacher or an enrolled student";
 		public static final String DELETE_SUMMARY = "Delete a question";
 		public static final String DELETE_DESCRIPTION = "Soft delete, only by the owning teacher";
+
+		public static final String RESPONSE_409 = "if the question already exists in same test with provided uuid";
 	}
 
 	public static final class Admins {

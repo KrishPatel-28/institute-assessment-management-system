@@ -12,13 +12,15 @@ import com.practice.entity.Questions;
 
 public interface QuestionRepository extends JpaRepository<Questions, Long> {
 
-    @EntityGraph(attributePaths = { "test", "test.course", "test.course.teacher", "test.course.teacher.user",
-	    "test.course.students" })
-    Optional<Questions> findByUuidAndIsActiveTrue(UUID uuid);
+	@EntityGraph(attributePaths = { "test", "test.course", "test.course.teacher", "test.course.teacher.user",
+			"test.course.students" })
+	Optional<Questions> findByUuidAndIsActiveTrue(UUID uuid);
 
-    Page<Questions> findAllByIsActiveTrue(Pageable pageable);
+	Page<Questions> findAllByIsActiveTrue(Pageable pageable);
 
-    boolean existsByUuidAndIsActiveTrue(UUID uuid);
+	boolean existsByUuidAndIsActiveTrue(UUID uuid);
 
-    Page<Questions> findAllByIsActiveTrueAndTestUuid(UUID testUuid, Pageable pageable);
+	Page<Questions> findAllByIsActiveTrueAndTestUuid(UUID testUuid, Pageable pageable);
+
+	boolean existsByQuestionIgnoreCaseAndTest_UuidAndIsActiveTrue(String name, UUID testUuid);
 }
