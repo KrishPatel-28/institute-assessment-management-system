@@ -58,6 +58,7 @@ public class FileStorageServiceImpl implements FileStorageService {
 
 	try (InputStream in = file.getInputStream()) {
 	    Files.copy(in, target);
+	    log.debug("Stored file {}", fileName);
 	}
 	return fileName;
     }
@@ -70,6 +71,7 @@ public class FileStorageServiceImpl implements FileStorageService {
 	try {
 	    Path target = root.resolve(fileName).normalize();
 	    if (target.startsWith(root) && Files.deleteIfExists(target)) {
+	        log.info("Deleted stored file {}", fileName);
 	    }
 	} catch (IOException ex) {
 	    log.warn("Could not delete stored file {}", fileName, ex);

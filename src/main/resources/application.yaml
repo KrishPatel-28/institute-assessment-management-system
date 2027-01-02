@@ -2,7 +2,7 @@ spring:
   application:
     name: PracticeProject
   datasource:
-    url: jdbc:postgresql://localhost:5432/institute_assesment_management_system
+    url: jdbc:postgresql://localhost:5432/institute_assessment_management_system
     username: postgres
     password: root
     class-name: org.postgresql.Driver

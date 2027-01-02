@@ -12,9 +12,11 @@ import com.practice.entity.Users;
 import com.practice.repository.QuestionRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Component("questionAuthorization")
 @RequiredArgsConstructor
+@Slf4j
 public class QuestionAuthorization {
     private final QuestionRepository questionRepository;
 
@@ -30,8 +32,14 @@ public class QuestionAuthorization {
 
 	Long authenticatedUserId = userPrincipal.getId();
 
-	return questionRepository.findByUuidAndIsActiveTrue(uuid)
+	boolean allowed = questionRepository.findByUuidAndIsActiveTrue(uuid)
 		.map(question -> isQuestionOwner(question, authenticatedUserId)).orElse(false);
+
+	if (!allowed) {
+	    log.warn("Ownership check failed: userId={}, question uuid={}", authenticatedUserId, uuid);
+	}
+
+	return allowed;
     }
 
     public boolean hasAccess(UUID uuid, Authentication authentication) {
@@ -46,8 +54,14 @@ public class QuestionAuthorization {
 
 	Long autheticatedUserId = userPrincipal.getId();
 
-	return questionRepository.findByUuidAndIsActiveTrue(uuid)
+	boolean allowed = questionRepository.findByUuidAndIsActiveTrue(uuid)
 		.map(question -> hasQuestionAccess(question, autheticatedUserId)).orElse(false);
+
+	if (!allowed) {
+	    log.warn("Access check failed: userId={}, question uuid={}", autheticatedUserId, uuid);
+	}
+
+	return allowed;
 
     }
 

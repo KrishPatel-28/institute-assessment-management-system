@@ -22,9 +22,11 @@ import com.practice.service.ImageService;
 import com.practice.service.InstituteService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ImageServiceImpl implements ImageService {
     private final InstituteService instituteService;
     private final FileStorageService fileStorageService;
@@ -40,6 +42,7 @@ public class ImageServiceImpl implements ImageService {
 
 	// Storing before creating an entity
 	String storeFile = fileStorageService.storeFile(request.getFile());
+	log.info("Image stored for institute uuid={}: {}", request.getUuid(), storeFile);
 
 	Images image = new Images();
 	image.setInstitute(institute);

@@ -19,9 +19,11 @@ import com.practice.service.QuestionService;
 import com.practice.service.TestService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class QuestionServiceImpl implements QuestionService {
     private final QuestionRepository questionRepository;
     private final TestService testService;
@@ -36,6 +38,7 @@ public class QuestionServiceImpl implements QuestionService {
 	question.setTest(test);
 
 	Questions saved = questionRepository.save(question);
+	log.info("Question created with uuid={}", saved.getUuid());
 
 	return questionMapper.toResponse(saved);
     }
@@ -49,6 +52,7 @@ public class QuestionServiceImpl implements QuestionService {
 	    question.setQuestion(request.getQuestion());
 	}
 
+	log.info("Question updated with uuid={}", request.getUuid());
 	return questionMapper.toResponse(question);
     }
 
@@ -81,6 +85,7 @@ public class QuestionServiceImpl implements QuestionService {
     @Override
     public void deleteQuestion(UUID uuid) throws NotFoundException {
 	getQuestionEntity(uuid).setIsActive(false);
+	log.info("Question soft deleted with uuid={}", uuid);
     }
 
     @Override

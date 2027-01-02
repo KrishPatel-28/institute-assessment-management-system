@@ -94,8 +94,9 @@ public class ErrorHandlingController {
 	    message = messageByLocaleService.getMessage("common.error", null);
 	    StringBuffer requestedURL = request.getRequestURL();
 	    log.info("Requested URL:{}", requestedURL);
-	    log.error("exception : {}", exception);
+	    log.error("Unhandled exception", exception);
 	}
+	log.warn("Request {} {} failed with {}: {}", request.getMethod(), request.getRequestURI(), status, message);
 	return new GenericResponseHandlers.Builder().setStatus(status).setMessage(message).create();
     }
 

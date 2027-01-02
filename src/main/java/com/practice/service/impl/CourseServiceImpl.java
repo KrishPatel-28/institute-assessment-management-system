@@ -27,10 +27,12 @@ import com.practice.service.InstituteService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(rollbackOn = Throwable.class)
+@Slf4j
 public class CourseServiceImpl implements CourseService {
     private final CourseRepository courseRepository;
     private final TeacherRepository teacherRepository;
@@ -52,6 +54,7 @@ public class CourseServiceImpl implements CourseService {
 	course.setTeacher(teacher);
 
 	Courses saved = courseRepository.save(course);
+	log.info("Course created with uuid={}", saved.getUuid());
 
 	return courseMapper.toResponse(saved);
     }
@@ -69,6 +72,7 @@ public class CourseServiceImpl implements CourseService {
 	    course.setDescription(request.getDescription());
 	}
 
+	log.info("Course updated with uuid={}", request.getUuid());
 	return courseMapper.toResponse(course);
     }
 
@@ -102,6 +106,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public void deleteCourse(UUID uuid) throws NotFoundException {
 	getCourseEntity(uuid).setIsActive(false);
+	log.info("Course soft deleted with uuid={}", uuid);
     }
 
     @Override
@@ -118,6 +123,7 @@ public class CourseServiceImpl implements CourseService {
 	Courses course = getCourseEntity(courseUuid);
 
 	course.getStudents().add(student);
+	log.info("Student uuid={} enrolled in course uuid={}", studentUuid, courseUuid);
 
 	return true;
     }

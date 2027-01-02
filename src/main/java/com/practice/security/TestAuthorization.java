@@ -12,9 +12,11 @@ import com.practice.entity.Users;
 import com.practice.repository.TestRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Component("testAuthorization")
 @RequiredArgsConstructor
+@Slf4j
 public class TestAuthorization {
     private final TestRepository testRepository;
 
@@ -30,8 +32,14 @@ public class TestAuthorization {
 
 	Long authenticatedUserId = userPrincipal.getId();
 
-	return testRepository.findByUuidAndIsActiveTrue(uuid).map(test -> isTestOwner(test, authenticatedUserId))
+	boolean allowed = testRepository.findByUuidAndIsActiveTrue(uuid).map(test -> isTestOwner(test, authenticatedUserId))
 		.orElse(false);
+
+	if (!allowed) {
+	    log.warn("Ownership check failed: userId={}, test uuid={}", authenticatedUserId, uuid);
+	}
+
+	return allowed;
     }
 
     public boolean hasAccess(UUID uuid, Authentication authentication) {
@@ -46,8 +54,14 @@ public class TestAuthorization {
 
 	Long authenticationUserId = userPrincipal.getId();
 
-	return testRepository.findByUuidAndIsActiveTrue(uuid).map(test -> isTestStudent(test, authenticationUserId))
+	boolean allowed = testRepository.findByUuidAndIsActiveTrue(uuid).map(test -> isTestStudent(test, authenticationUserId))
 		.orElse(false);
+
+	if (!allowed) {
+	    log.warn("Access check failed: userId={}, test uuid={}", authenticationUserId, uuid);
+	}
+
+	return allowed;
     }
 
     private boolean isTestOwner(Tests test, Long authenticatedUserId) {

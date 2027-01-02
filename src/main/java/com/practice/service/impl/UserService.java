@@ -13,10 +13,12 @@ import com.practice.repository.UsersRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(rollbackOn = Throwable.class)
+@Slf4j
 public class UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -29,6 +31,7 @@ public class UserService {
 
 	authenticationManager
 		.authenticate(new UsernamePasswordAuthenticationToken(user.getUserName(), user.getPassword()));
+		log.info("User authenticated successfully");
 
 	return jwtService.generateToken(user.getUserName());
     }
@@ -49,6 +52,7 @@ public class UserService {
 
 	Users user = userMapper.toEntity(request);
 	Users save = usersRepository.save(user);
+	log.info("User registered with id={}", save.getId());
 
 	UserResponseDTO response = userMapper.toResponse(save);
 	response.setToken(validateUser(request));

@@ -20,9 +20,11 @@ import com.practice.service.CourseService;
 import com.practice.service.TestService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TestServiceImpl implements TestService {
     private final TestRepository testRepository;
     private final CourseService courseService;
@@ -37,6 +39,7 @@ public class TestServiceImpl implements TestService {
 	test.setCourse(course);
 
 	Tests saved = testRepository.save(test);
+	log.info("Test created with uuid={}", saved.getUuid());
 
 	return testMapper.toResponse(saved);
     }
@@ -50,6 +53,7 @@ public class TestServiceImpl implements TestService {
 	    test.setName(request.getName());
 	}
 
+	log.info("Test updated with uuid={}", request.getUuid());
 	return testMapper.toResponse(test);
     }
 
@@ -82,6 +86,7 @@ public class TestServiceImpl implements TestService {
     @Override
     public void deleteTest(UUID uuid) throws NotFoundException {
 	getTestEntity(uuid).setIsActive(false);
+	log.info("Test soft deleted with uuid={}", uuid);
     }
 
     @Override

@@ -21,10 +21,12 @@ import com.practice.service.InstituteService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(rollbackOn = Throwable.class)
+@Slf4j
 public class InstituteServiceImpl implements InstituteService {
     private final InstituteRepository instituteRepository;
     private final AdminRepository adminRepository;
@@ -40,6 +42,7 @@ public class InstituteServiceImpl implements InstituteService {
 	institute.setAdmin(admin);
 
 	Institutes savedInstitute = instituteRepository.save(institute);
+	log.info("Institute created with uuid={}", savedInstitute.getUuid());
 
 	return instituteMapper.toResponse(savedInstitute);
     }
@@ -57,6 +60,7 @@ public class InstituteServiceImpl implements InstituteService {
 	    institute.setAddress(request.getAddress());
 	}
 
+	log.info("Institute updated with uuid={}", request.getUuid());
 	return instituteMapper.toResponse(institute);
     }
 
@@ -89,6 +93,7 @@ public class InstituteServiceImpl implements InstituteService {
     @Override
     public void deleteInstitute(UUID uuid) throws NotFoundException {
 	getInstituteEntity(uuid).setIsActive(false);
+	log.info("Institute soft deleted with uuid={}", uuid);
     }
 
     @Override

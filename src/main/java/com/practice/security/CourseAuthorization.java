@@ -32,8 +32,14 @@ public class CourseAuthorization {
 
 	Long authenticatedUserId = userPrincipal.getId();
 
-	return courseRepository.findByUuidAndIsActiveTrue(uuid)
+	boolean allowed = courseRepository.findByUuidAndIsActiveTrue(uuid)
 		.map(course -> isCourseOwner(course, authenticatedUserId)).orElse(false);
+
+	if (!allowed) {
+	    log.warn("Ownership check failed: userId={}, course uuid={}", authenticatedUserId, uuid);
+	}
+
+	return allowed;
     }
 
     public boolean hasAccess(UUID uuid, Authentication authentication) {
@@ -48,8 +54,14 @@ public class CourseAuthorization {
 
 	Long authenticationUserId = userPrincipal.getId();
 
-	return courseRepository.findByUuidAndIsActiveTrue(uuid)
+	boolean allowed = courseRepository.findByUuidAndIsActiveTrue(uuid)
 		.map(course -> isCourseStudent(course, authenticationUserId)).orElse(false);
+
+	if (!allowed) {
+	    log.warn("Access check failed: userId={}, course uuid={}", authenticationUserId, uuid);
+	}
+
+	return allowed;
     }
 
     private boolean isCourseOwner(Courses course, Long authenticatedUserId) {

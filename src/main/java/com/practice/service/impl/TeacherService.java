@@ -12,10 +12,12 @@ import com.practice.repository.UsersRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(rollbackOn = Throwable.class)
+@Slf4j
 public class TeacherService {
     private final UserService userService;
     private final UsersRepository usersRepository;
@@ -33,6 +35,7 @@ public class TeacherService {
 	teacher.setUser(usersRepository.save(teacher.getUser()));
 
 	Teachers save = teacherRepository.save(teacher);
+	log.info("Teacher created with id={}", save.getId());
 
 	TeacherResponseDTO response = teacherMapper.toResponse(save);
 	response.getUser().setToken(userService.validateUser(save.getUser()));
